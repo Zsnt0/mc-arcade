@@ -1,4 +1,4 @@
-:root { --cyan: #ffff; --violet: #b45cff; --indigo: #5b35ff; --bg: #070014; }
+:root { --cyan: #00ffe5; --violet: #b45cff; --indigo: #5b35ff; --bg: #070014; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body {
