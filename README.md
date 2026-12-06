@@ -50,3 +50,18 @@ assets/             hand_landmarker.task model + logo
 ```
 
 To add a game, copy any file in `js/games/`, give it a new `id`, `target` and `duration`, implement `init / update / draw`, and add a `<script>` tag in `index.html`.
+
+## Editing (team)
+
+Repo: https://github.com/Zsnt0/mc-arcade · Live: https://mc-arcade.vercel.app
+
+Every push to `main` redeploys the live site automatically (about 30 s).
+
+```
+git clone https://github.com/Zsnt0/mc-arcade.git
+cd mc-arcade
+python -m http.server 8000      # test at http://localhost:8000
+git add -A && git commit -m "what you changed" && git push
+```
+
+Tip: for bigger changes, push to a branch first. Vercel gives each branch its own preview link, so you can test before merging into `main`.
