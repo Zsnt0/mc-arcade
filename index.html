@@ -159,7 +159,11 @@
           <div class="crow">Comeback ×1.5: <b id="cbState"></b></div>
           <div class="crow"><button id="cbNow">🔥 Trigger now (5 min)</button><button id="cbToggle" class="ghosty"></button></div>
           <div class="crow"><button id="boardOpen">🏆 Big scoreboard</button><button id="tvOpen">📺 TV mode</button><button id="revealBtn">🎉 Reveal winner</button></div>
-          <div class="crow"><button id="exportBtn">⬇ Export CSV</button><button id="muteBtn"></button></div>
+          <div class="crow"><button id="muteBtn"></button></div>
+        </section>
+        <section class="dcard span2"><h3>🔄 Share scores between devices</h3>
+          <div class="crow"><button id="exportBtn">⬇ Export CSV</button><button id="importBtn">⬆ Import CSV(s)</button><input id="importFile" type="file" accept=".csv,text/csv" multiple hidden></div>
+          <p class="muted">Using more than one device? Export a CSV on each device, then import them all on the main device (for example, the one running TV mode). Points are merged, and rounds that are already there are skipped, so importing the same file twice is safe.</p>
         </section>
         <section class="dcard"><h3>✍️ Adjust points</h3>
           <div class="crow"><select id="adjTeam"></select><input id="adjPts" type="text" inputmode="numeric" value="10" class="short"></div>

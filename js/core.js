@@ -21,6 +21,7 @@ const MC = (() => {
   const def = () => ({ rounds: [], pin: 'IPM', happyUntil: 0, mute: false });
   let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.rounds)) return Object.assign(def(), s); } catch (e) {} return def(); })();
   if (S.pin === '2026') S.pin = 'IPM'; // old default -> new default
+  if (!S.device) { S.device = Math.random().toString(36).slice(2, 7).toUpperCase(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn(e); } };
   // keep scores in sync if a 2nd window (e.g. scoreboard on a TV) is open on the same laptop
   window.addEventListener('storage', e => { if (e.key === KEY) { try { S = Object.assign(def(), JSON.parse(e.newValue)); refreshAll(); } catch (_) {} } });
@@ -70,7 +71,7 @@ const MC = (() => {
     return { pts, lines };
   }
   function addRound(team, game, raw, pts, lines, level) {
-    S.rounds.push({ t: Date.now(), team, game, raw, pts, lines, level });
+    S.rounds.push({ t: Date.now(), team, game, raw, pts, lines, level, dev: S.device });
     save();
   }
 
@@ -455,16 +456,61 @@ const MC = (() => {
       if (b.dataset.armed) { const r = S.rounds.splice(+b.dataset.i, 1)[0]; save(); renderStaff(); msg(`Deleted: ${TEAM[r.team].name} ${r.pts >= 0 ? '+' : ''}${r.pts}`); }
       else { b.dataset.armed = 1; b.textContent = 'Sure?'; b.classList.add('armed'); setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '✕'; b.classList.remove('armed'); } }, 3000); }
     }));
-    $('#staffUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    $('#staffUpdated').textContent = `Device ${S.device} · ${new Set(S.rounds.map(r => r.dev || S.device)).size} device(s) merged · updated ${new Date().toLocaleTimeString()}`;
   }
   const msg = m => { $('#staffMsg').textContent = m; clearTimeout(msg.t); msg.t = setTimeout(() => ($('#staffMsg').textContent = ''), 5000); };
+  /* ---------------- CSV export / import (merge scores from several devices) ---------------- */
+  const csvCell = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const roundKey = r => [Math.round(r.t / 1000), r.team, r.game, r.raw, r.pts].join('|'); // same round = same second, team, game, score
   function exportCSV() {
-    const rows = [['time', 'team', 'game', 'level', 'raw', 'points']].concat(S.rounds.map(r => [new Date(r.t).toISOString(), r.team, r.game, r.game === 'manual' ? '' : lvOf(r), r.raw, r.pts]));
+    const rows = [['time', 'team', 'game', 'level', 'raw', 'points', 'device', 'note']].concat(S.rounds.map(r => [
+      new Date(r.t).toISOString(), r.team, r.game, r.game === 'manual' ? '' : lvOf(r), r.raw, r.pts, r.dev || S.device,
+      r.game === 'manual' ? (r.lines?.[0]?.[0] || 'Staff adjustment') : ''
+    ]));
     const { t } = totals();
-    rows.push([], ['TOTALS']); TEAMS.forEach(x => rows.push([x.name, t[x.id]]));
-    const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mc-arcade-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+    rows.push([], ['TOTALS (not imported)']); TEAMS.forEach(x => rows.push([x.name, t[x.id]]));
+    const blob = new Blob(['﻿' + rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `mc-arcade-${new Date().toISOString().slice(0, 10)}-device-${S.device}.csv`; a.click();
   }
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    text = text.replace(/^﻿/, '');
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function importCSV(text) {
+    const rows = parseCSV(text);
+    const head = (rows[0] || []).map(h => h.trim().toLowerCase());
+    const col = n => head.indexOf(n);
+    if (col('time') < 0 || col('team') < 0 || col('points') < 0) return { error: 'Not an MC Arcade CSV (missing time/team/points columns)' };
+    const have = new Set(S.rounds.map(roundKey));
+    let added = 0, dup = 0, bad = 0;
+    for (const r of rows.slice(1)) {
+      if (!r.length || !r[0] || /^totals/i.test(r[0])) { if (/^totals/i.test(r[0] || '')) break; continue; }
+      const t = Date.parse(r[col('time')]), team = (r[col('team')] || '').trim().toLowerCase();
+      const pts = parseInt(r[col('points')], 10), raw = parseInt(r[col('raw')] ?? 0, 10) || 0;
+      const game = (r[col('game')] || 'manual').trim(), level = col('level') >= 0 ? (r[col('level')] || '').trim() : '';
+      if (!isFinite(t) || !TEAM[team] || !Number.isFinite(pts)) { bad++; continue; }
+      const round = { t, team, game, raw, pts, level: level || undefined, dev: col('device') >= 0 ? r[col('device')] : 'import',
+        lines: [[game === 'manual' ? (r[col('note')] || 'Staff adjustment') : 'Imported from device ' + (col('device') >= 0 ? r[col('device')] : '?'), pts]] };
+      const k = roundKey(round);
+      if (have.has(k)) { dup++; continue; }
+      have.add(k); S.rounds.push(round); added++;
+    }
+    S.rounds.sort((a, b) => a.t - b.t);
+    save();
+    return { added, dup, bad };
+  }
+
 
   /* ---------------- comeback bonus ----------------
      Minutes :00-:05 of every hour, the last-place team gets x1.5 (frozen at the start of the window).
@@ -648,6 +694,18 @@ const MC = (() => {
     }));
     $('#muteBtn').onclick = () => { S.mute = !S.mute; save(); renderStaff(); };
     $('#exportBtn').onclick = exportCSV;
+    $('#importBtn').onclick = () => $('#importFile').click();
+    $('#importFile').onchange = async e => {
+      const files = [...e.target.files]; e.target.value = '';
+      let A = 0, D = 0, B = 0;
+      for (const f of files) {
+        const r = importCSV(await f.text());
+        if (r.error) { msg(`${f.name}: ${r.error}`); return; }
+        A += r.added; D += r.dup; B += r.bad;
+      }
+      renderStaff(); refreshAll();
+      msg(`Imported ${A} round${A === 1 ? '' : 's'} from ${files.length} file${files.length === 1 ? '' : 's'}` + (D ? ` · ${D} already here (skipped)` : '') + (B ? ` · ${B} bad rows skipped` : ''));
+    };
     $('#revealBtn').onclick = reveal;
     $('#boardOpen').onclick = () => { $('#staffModal').classList.add('hidden'); show('board'); };
     $('#tvOpen').onclick = () => window.open(location.pathname + '#tv', 'mcArcadeTV');

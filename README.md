@@ -33,6 +33,15 @@ Every game has 4 levels, picked on the how-to screen:
 - **TV mode:** open `mc-arcade.vercel.app/#tv` in a second window on the same laptop (for example, on a TV). It cycles through the team race, booth records, latest rounds and the QR code. Esc goes back.
 - **Comeback bonus:** during minutes :00–:05 of every hour, the team in last place gets ×1.5. Staff can trigger it now or turn it off in the dashboard.
 
+## Using more than one device
+
+Scores are saved on each device. To combine them:
+1. On each extra device: ⚙ → **Export CSV**.
+2. Send the files to the main device (AirDrop, WhatsApp, USB…).
+3. On the main device: ⚙ → **Import CSV(s)** and select all the files at once.
+
+Rounds are matched by time, team, game and score, so importing the same file twice never double-counts. The dashboard header shows how many devices' scores are merged.
+
 ## Points system
 
 - Each round converts the raw score to **0–100 points** (raw ÷ the game's target), so no game is worth more than another.
