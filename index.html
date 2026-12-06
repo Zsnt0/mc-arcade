@@ -20,6 +20,7 @@
       </div>
     </div>
     <div id="happyBanner" class="happy hidden">⚡ DOUBLE POINTS ⚡ <span></span></div>
+    <div id="cbBanner" class="cb-banner hidden"></div>
     <div class="panel">
       <div class="panel-title">Today's team battle <span class="ar">منافسة الفرق اليوم</span></div>
       <div id="homeBars" class="bars"></div>
@@ -35,6 +36,13 @@
     <div class="developers">Developed by <strong>Rimas Mahmoud, Raghad Alassaf &amp; Nawaf Alghamdi</strong></div>
   </footer>
   <button id="staffBtn" class="staff-btn" title="Staff (Ctrl+Shift+S)">⚙</button>
+  <div id="attract" class="attract-ov">
+    <div class="att-hand">✋</div>
+    <div class="att-title">WAVE TO PLAY</div>
+    <div class="att-ar ar">لوّح بيدك للعب</div>
+    <div id="attGame" class="att-game"></div>
+    <div class="att-sub">Pick your color · win points for your team · the top color wins today!</div>
+  </div>
 </section>
 
 <!-- PICK TEAM -->
@@ -69,6 +77,15 @@
     <div id="howList"></div>
     <div class="lvl-title">Choose a level <span class="ar">اختر المستوى</span></div>
     <div id="levelRow" class="level-row"></div>
+    <div class="camcheck">
+      <canvas id="ccv" width="320" height="240"></canvas>
+      <div class="cc-list">
+        <div class="cc-title">📷 Camera check <span class="ar">فحص الكاميرا</span></div>
+        <div id="ccCam" class="wait">⏳ Starting camera…</div>
+        <div id="ccHand" class="wait">✋ Show your hand to the camera</div>
+        <div class="cc-tip">Stand about 1–2 m away with your hand inside the box.<br><span class="ar">قف على بعد ١–٢ متر وخلّ يدك داخل الصورة</span></div>
+      </div>
+    </div>
     <div id="camState" class="cam-state"></div>
     <div id="howFallback" class="fallback"></div>
     <div class="row">
@@ -110,6 +127,15 @@
   <canvas id="confetti"></canvas>
 </section>
 
+<!-- TV MODE (#tv) -->
+<section id="tv" class="screen">
+  <div class="tv-top"><img src="assets/logo.png" alt=""><b>MC ARCADE</b><span id="tvBanner" class="tv-banner"></span></div>
+  <div id="tvSlide" class="tv-slide"></div>
+  <div id="tvDots" class="tv-dots"></div>
+</section>
+
+<div id="handCursor" class="hand-cursor hidden"><span>✋</span></div>
+
 <!-- STAFF -->
 <div id="staffModal" class="modal hidden">
   <div class="modal-card">
@@ -130,7 +156,9 @@
         <section class="dcard"><h3>⚡ Live controls</h3>
           <div class="crow">Double points: <b id="happyState"></b></div>
           <div class="crow"><button data-happy="5">5 min</button><button data-happy="10">10 min</button><button data-happy="15">15 min</button><button data-happy="0" class="ghosty">Stop</button></div>
-          <div class="crow"><button id="boardOpen">🏆 Big scoreboard</button><button id="revealBtn">🎉 Reveal winner</button></div>
+          <div class="crow">Comeback ×1.5: <b id="cbState"></b></div>
+          <div class="crow"><button id="cbNow">🔥 Trigger now (5 min)</button><button id="cbToggle" class="ghosty"></button></div>
+          <div class="crow"><button id="boardOpen">🏆 Big scoreboard</button><button id="tvOpen">📺 TV mode</button><button id="revealBtn">🎉 Reveal winner</button></div>
           <div class="crow"><button id="exportBtn">⬇ Export CSV</button><button id="muteBtn"></button></div>
         </section>
         <section class="dcard"><h3>✍️ Adjust points</h3>

@@ -71,7 +71,7 @@ MC.registerGame({
       let pts = this.w[i] * 15;
       if (this.winner === i) { lines.push(['Duel winner 🏆', 25]); pts += 25; }
       if (pts < 10) { lines.push(['Taking part', 10 - pts]); pts = 10; }
-      const m = MC.applyMods(pts, lines, api.level.id);
+      const m = MC.applyMods(pts, lines, api.level.id, t.id);
       return { team: t.id, raw: this.w[i], pts: m.pts, lines: m.lines, label: i ? 'Player 2' : 'Player 1' };
     });
   },

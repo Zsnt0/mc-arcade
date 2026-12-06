@@ -6,7 +6,7 @@ const Hand = (() => {
   const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
   const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
   const abs = p => new URL(p, document.baseURI).href;
-  const api = { hands: [], status: 'off', ready: false, error: null, lastSeen: 0, start, setPreview };
+  const api = { hands: [], status: 'off', ready: false, error: null, lastSeen: 0, start, setPreview, get video() { return video; } };
   let video, tracker, pending, lastVT = -1, preview, overlay, octx, statusEl;
 
   function buildPreview() {

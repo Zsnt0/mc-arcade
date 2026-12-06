@@ -25,6 +25,14 @@ Every game has 4 levels, picked on the how-to screen:
 | 🟡 Medium | the original speed | ×1.25 |
 | 🔴 Hard | faster, more hazards | ×2 |
 
+## Booth features
+
+- **Wave to play:** on the booth laptop the camera starts with the page. After 25 s with nobody around, the home screen shows an idle demo ("✋ Wave to play"). Waving at the camera starts a game.
+- **Hand cursor:** menus can be used by hand. Hold your hand over a team, game, level or button for about 1 s to press it.
+- **Camera check:** before every game, a live camera view shows whether the camera is on and a hand is seen. The countdown starts once a hand is detected (or after 25 s, or straight away if there is no camera).
+- **TV mode:** open `mc-arcade.vercel.app/#tv` in a second window on the same laptop (for example, on a TV). It cycles through the team race, booth records, latest rounds and the QR code. Esc goes back.
+- **Comeback bonus:** during minutes :00–:05 of every hour, the team in last place gets ×1.5. Staff can trigger it now or turn it off in the dashboard.
+
 ## Points system
 
 - Each round converts the raw score to **0–100 points** (raw ÷ the game's target), so no game is worth more than another.

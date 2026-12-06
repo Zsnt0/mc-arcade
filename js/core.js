@@ -57,13 +57,15 @@ const MC = (() => {
     const played = S.rounds.some(r => r.game === game.id && lvOf(r) === level);
     if (played && raw > best.raw) { lines.push([`New ${LV[level].name} record 🏆`, 15]); pts += 15; }
     if (!S.rounds.some(r => r.game === game.id && r.team === team)) { lines.push(['First ' + game.name + ' for your team', 5]); pts += 5; }
-    return applyMods(pts, lines, level);
+    return applyMods(pts, lines, level, team);
   }
-  // level multiplier, then happy hour
-  function applyMods(pts, lines, level) {
+  // level multiplier, comeback bonus, then happy hour
+  function applyMods(pts, lines, level, team) {
     const L = LV[level] || LV.medium;
     if (L.mult === 0) return { pts: 0, lines: [['🎓 Tutorial: practice round, no points', 0]] };
     if (L.mult !== 1) { const np = Math.round(pts * L.mult); lines.push([`${L.icon} ${L.name} level ×${L.mult}`, np - pts]); pts = np; }
+    const cb = comeback();
+    if (cb && cb.teams.includes(team)) { const np = Math.round(pts * 1.5); lines.push(['🔥 Comeback bonus ×1.5', np - pts]); pts = np; }
     if (happyActive()) { lines.push(['⚡ Double points', pts]); pts *= 2; }
     return { pts, lines };
   }
@@ -156,14 +158,16 @@ const MC = (() => {
   /* ---------------- screens ---------------- */
   const state = { team: null, team2: null, game: null, level: 'medium' };
   let lastPoke = Date.now();
-  const poke = () => (lastPoke = Date.now());
+  const poke = () => { lastPoke = Date.now(); document.body.classList.remove('attract'); };
   ['pointerdown', 'pointermove', 'touchstart'].forEach(ev => addEventListener(ev, poke, { passive: true }));
 
   function show(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-    Hand.setPreview(id === 'howto' || id === 'play');
+    Hand.setPreview(id === 'play');
+    document.body.classList.remove('attract');
     document.body.classList.toggle('playing', id === 'play');
     state.screen = id;
+    dwellCool = performance.now() + 1500; // no accidental hand clicks right after a screen change
     if (id === 'home') { state.team = state.team2 = state.game = null; state.level = 'medium'; renderBars('#homeBars'); }
     if (id === 'board') renderBoard();
     poke();
@@ -171,7 +175,8 @@ const MC = (() => {
   // idle -> back home so the next visitor starts fresh
   setInterval(() => {
     const idle = Date.now() - lastPoke;
-    if (!['home', 'play', 'reveal', 'board'].includes(state.screen) && idle > 60000 && !$('#staffModal:not(.hidden)')) show('home');
+    if (!['home', 'play', 'reveal', 'board', 'tv'].includes(state.screen) && idle > 60000 && !$('#staffModal:not(.hidden)')) show('home');
+    document.body.classList.toggle('attract', state.screen === 'home' && idle > 25000 && $('#staffModal').classList.contains('hidden'));
     renderHappy();
   }, 1000);
 
@@ -206,7 +211,7 @@ const MC = (() => {
     } else howto();
   }
 
-  let howTimer = null;
+  let howTimer = null, howN = 10, howWait = 0;
   function howto() {
     const g = state.game;
     Hand.start();
@@ -218,20 +223,21 @@ const MC = (() => {
     renderLevels();
     updateCamState();
     show('howto');
-    let n = 8;
-    $('#howCount').textContent = n;
+    howN = 10; howWait = 0;
+    $('#howCount').textContent = '…';
     clearInterval(howTimer);
     howTimer = setInterval(() => {
       if (state.screen !== 'howto') return clearInterval(howTimer);
-      // wait for tracking to finish loading (max ~20s) before auto-start
-      if (Hand.status === 'loading' || Hand.status === 'camera') { if (n > 3) { $('#howCount').textContent = '…'; return; } }
-      n--; $('#howCount').textContent = n; if (n <= 3 && n > 0) sfx('tick');
-      if (n <= 0) { clearInterval(howTimer); startRound(); }
+      // camera check: start counting once a hand is seen (or the camera is unavailable, or after 25 s)
+      const ok = performance.now() - Hand.lastSeen < 3000 || Hand.status === 'error' || ++howWait > 25;
+      if (!ok) { $('#howCount').textContent = '…'; return; }
+      howN--; $('#howCount').textContent = howN; if (howN <= 3 && howN > 0) sfx('tick');
+      if (howN <= 0) { clearInterval(howTimer); startRound(); }
     }, 1000);
   }
   function renderLevels() {
     $('#levelRow').innerHTML = LEVELS.map(l => `<button class="lvl${l.id === state.level ? ' on' : ''}" data-lv="${l.id}"><b>${l.icon} ${l.name}</b><span class="ar">${l.ar}</span><small>${l.mult ? '×' + l.mult + ' points' : '0 points · practice'}</small></button>`).join('');
-    $('#levelRow').querySelectorAll('.lvl').forEach(b => (b.onclick = e => { e.stopPropagation(); state.level = b.dataset.lv; sfx('tick'); renderLevels(); poke(); }));
+    $('#levelRow').querySelectorAll('.lvl').forEach(b => (b.onclick = e => { e.stopPropagation(); state.level = b.dataset.lv; sfx('tick'); renderLevels(); poke(); howN = Math.max(howN, 6); }));
   }
   function updateCamState() {
     const m = { off: '📷 Camera starting…', camera: '📷 Allow the camera…', loading: '⏳ Loading hand tracking…', ready: '✅ Hand tracking ready', error: '⚠️ ' + (Hand.error || 'no camera') + ' — use keyboard/touch' };
@@ -316,6 +322,7 @@ const MC = (() => {
       ctx.fillStyle = t.color; ctx.fillRect(0, H - 6, W * (cur.timeLeft / cur.dur), 6);
     }
     if (happyActive()) draw.text(ctx, '⚡ DOUBLE POINTS', W / 2, 26, 18, '#ffd23f', 'center', '#ffd23f');
+    { const cb = comeback(); if (cb && cb.teams.includes(state.team)) draw.text(ctx, '🔥 COMEBACK ×1.5', W / 2, 52, 18, '#ff8a3d', 'center', '#ff8a3d'); }
     if (cur.g.extraHud) cur.g.extraHud(ctx, cur.api);
     ctx.restore();
   }
@@ -382,12 +389,13 @@ const MC = (() => {
     }).join('');
   }
   function renderHappy() {
+    const cbEl = $('#cbBanner'); if (cbEl) { const t = cbText(); cbEl.innerHTML = t; cbEl.classList.toggle('hidden', !t); }
     const on = happyActive();
     const el = $('#happyBanner'); if (!el) return;
     el.classList.toggle('hidden', !on);
     if (on) { const s = Math.ceil((S.happyUntil - Date.now()) / 1000); el.querySelector('span').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   }
-  function refreshAll() { if (state.screen === 'home') renderBars('#homeBars'); if (state.screen === 'board') renderBoard(); if (!$('#staffModal').classList.contains('hidden')) renderStaff(); }
+  function refreshAll() { if (state.screen === 'tv') renderTV(); if (state.screen === 'home') renderBars('#homeBars'); if (state.screen === 'board') renderBoard(); if (!$('#staffModal').classList.contains('hidden')) renderStaff(); }
 
   /* ---------------- staff dashboard ---------------- */
   // Arabic keyboard layout -> Latin keys, and Arabic/Persian digits -> 0-9, so "IPM" works from any phone keyboard
@@ -437,6 +445,7 @@ const MC = (() => {
       return `<tr><td>${g.icon} ${g.name}</td><td>${rs.length}</td><td>${avg}</td><td>${mix}</td><td>${best}</td></tr>`;
     }).join('');
     $('#happyState').textContent = hs ? `On, ${hs} min left` : 'Off';
+    { const cb = comeback(); $('#cbState').innerHTML = S.comebackOff ? 'Off' : cb ? cbText().replace('🔥 COMEBACK TIME: ', '') : 'On: next at the top of the hour'; $('#cbToggle').textContent = S.comebackOff ? 'Turn on' : 'Turn off'; }
     $('#muteBtn').textContent = S.mute ? '🔇 Sound: off' : '🔊 Sound: on';
     $('#staffLog').innerHTML = S.rounds.map((r, i) => ({ r, i })).slice(-40).reverse().map(({ r, i }) => {
       const tm = TEAM[r.team], gm = G[r.game], L = LV[lvOf(r)];
@@ -455,6 +464,126 @@ const MC = (() => {
     rows.push([], ['TOTALS']); TEAMS.forEach(x => rows.push([x.name, t[x.id]]));
     const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mc-arcade-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  }
+
+  /* ---------------- comeback bonus ----------------
+     Minutes :00-:05 of every hour, the last-place team gets x1.5 (frozen at the start of the window).
+     Staff can turn it off or trigger a 5-minute window manually. */
+  function comeback() {
+    if (S.comebackOff) return null;
+    const now = Date.now();
+    if (S.cbManual && now < S.cbManual.until) return S.cbManual;
+    const d = new Date();
+    if (d.getMinutes() >= 5) return null;
+    const key = d.toDateString() + ' ' + d.getHours();
+    if (!S.cb || S.cb.key !== key) {
+      const teams = lastPlace(); if (!teams) return null;
+      S.cb = { key, teams }; save();
+    }
+    const until = new Date(d); until.setMinutes(5, 0, 0);
+    return { teams: S.cb.teams, until: until.getTime() };
+  }
+  function lastPlace() {
+    const { t } = totals(), v = Object.values(t);
+    if (!v.some(x => x > 0)) return null;
+    const min = Math.min(...v), teams = TEAMS.filter(x => t[x.id] === min).map(x => x.id);
+    return teams.length === TEAMS.length ? null : teams;
+  }
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function cbText() {
+    const cb = comeback(); if (!cb) return '';
+    return `🔥 COMEBACK TIME: ${cb.teams.map(id => `<span style="color:${TEAM[id].color}">${TEAM[id].name}</span>`).join(' & ')} get ×1.5 points · ${mmss(cb.until - Date.now())}`;
+  }
+
+  /* ---------------- hand cursor, wave to play, camera check ---------------- */
+  let cx = innerWidth / 2, cy = innerHeight / 2, dwellEl = null, dwellStart = 0, dwellCool = 0, waveHist = [];
+  const DWELL = '.team-tile, .game-card, .lvl, .big-btn, #doneBtn';
+  function isWave(hs) {
+    if (hs.length < 6) return false;
+    let dir = 0, ext = hs[0].x, changes = 0;
+    for (const p of hs) {
+      const d = p.x - ext;
+      if (dir === 0) { if (Math.abs(d) > 0.05) { dir = Math.sign(d); ext = p.x; } }
+      else if ((dir > 0 && p.x > ext) || (dir < 0 && p.x < ext)) ext = p.x;
+      else if (Math.abs(d) > 0.05) { dir = -dir; ext = p.x; changes++; }
+    }
+    return changes >= 2;
+  }
+  function drawCamCheck() {
+    const cv = $('#ccv'); if (!cv) return;
+    const c = cv.getContext('2d'), v = Hand.video;
+    c.save(); c.fillStyle = '#09031f'; c.fillRect(0, 0, cv.width, cv.height);
+    if (v && v.readyState >= 2) { c.translate(cv.width, 0); c.scale(-1, 1); c.drawImage(v, 0, 0, cv.width, cv.height); }
+    c.restore();
+    Hand.hands.forEach((h, k) => {
+      c.fillStyle = k ? '#ffd23f' : '#00ffe5';
+      h.lm.forEach(pt => { c.beginPath(); c.arc((1 - pt.x) * cv.width, pt.y * cv.height, 3, 0, 7); c.fill(); });
+    });
+    const seen = performance.now() - Hand.lastSeen < 3000;
+    const camOk = Hand.status === 'ready', camErr = Hand.status === 'error';
+    $('#ccCam').className = camOk ? 'ok' : camErr ? 'bad' : 'wait';
+    $('#ccCam').textContent = camOk ? '✅ Camera on' : camErr ? '⚠️ No camera: use the keyboard' : '⏳ Starting camera…';
+    $('#ccHand').className = seen ? 'ok' : 'wait';
+    $('#ccHand').textContent = seen ? '✅ Hand detected: you are ready!' : '✋ Show your hand to the camera';
+    $('#ccHand').style.display = camErr ? 'none' : '';
+  }
+  function menuLoop(now) {
+    requestAnimationFrame(menuLoop);
+    const cur = $('#handCursor');
+    if (state.screen === 'howto') drawCamCheck();
+    const off = state.screen === 'play' || state.screen === 'tv' || !Hand.ready || !$('#staffModal').classList.contains('hidden');
+    const h = off ? null : Hand.hands[0];
+    if (!h) { cur.classList.add('hidden'); dwellEl = null; waveHist.length = 0; document.querySelectorAll('.hand-hover').forEach(e => e.classList.remove('hand-hover')); return; }
+    poke();
+    const tx = clamp((h.nx - 0.15) / 0.7, 0, 1) * innerWidth, ty = clamp((h.ny - 0.12) / 0.66, 0, 1) * innerHeight;
+    cx += (tx - cx) * 0.35; cy += (ty - cy) * 0.35;
+    cur.classList.remove('hidden'); cur.style.transform = `translate(${cx - 26}px, ${cy - 26}px)`;
+    if (state.screen === 'home') {
+      waveHist.push({ x: h.nx, t: now }); waveHist = waveHist.filter(p => now - p.t < 2000);
+      if (isWave(waveHist)) { waveHist = []; sfx('go'); $('#playBtn').click(); return; }
+    }
+    cur.style.visibility = 'hidden';
+    const el = document.elementFromPoint(cx, cy)?.closest(DWELL);
+    cur.style.visibility = '';
+    document.querySelectorAll('.hand-hover').forEach(e => e !== el && e.classList.remove('hand-hover'));
+    if (now < dwellCool || !el) { dwellEl = null; cur.style.setProperty('--p', 0); return; }
+    el.classList.add('hand-hover');
+    if (el !== dwellEl) { dwellEl = el; dwellStart = now; }
+    const pr = Math.min(1, (now - dwellStart) / 1100);
+    cur.style.setProperty('--p', pr);
+    if (pr >= 1) { el.click(); dwellEl = null; dwellCool = now + 1000; cur.style.setProperty('--p', 0); }
+  }
+  // idle demo: cycle through the games
+  let attI = 0;
+  setInterval(() => {
+    if (!document.body.classList.contains('attract')) return;
+    const g = GAMES[attI++ % GAMES.length];
+    $('#attGame').innerHTML = `<span class="ai">${g.icon}</span><b>${g.name}</b><span class="ar">${g.ar}</span><small>${g.blurb}</small>`;
+  }, 2500);
+
+  /* ---------------- TV mode (#tv) ---------------- */
+  let tvI = 0, tvTimer = null;
+  const TV_SLIDES = ['race', 'records', 'latest', 'join'];
+  function renderTV() {
+    const k = TV_SLIDES[tvI % TV_SLIDES.length], el = $('#tvSlide');
+    $('#tvDots').innerHTML = TV_SLIDES.map((_, i) => `<i class="${i === tvI % TV_SLIDES.length ? 'on' : ''}"></i>`).join('');
+    $('#tvBanner').innerHTML = (happyActive() ? `⚡ DOUBLE POINTS · ${mmss(S.happyUntil - Date.now())} ` : '') + cbText();
+    if (k === 'race') { el.innerHTML = '<h1>🏁 Team race <span class="ar">سباق الفرق</span></h1><div id="tvBars" class="bars big"></div>'; renderBars('#tvBars'); }
+    if (k === 'records') {
+      el.innerHTML = '<h1>🏆 Booth records <span class="ar">الأرقام القياسية</span></h1><table class="tv-rec"><tr><th></th><th>🟢 Easy</th><th>🟡 Medium</th><th>🔴 Hard</th></tr>' +
+        GAMES.filter(g => g.players !== 2).map(g => `<tr><td>${g.icon} ${g.name}</td>${['easy', 'medium', 'hard'].map(l => { const b = bestRaw(g.id, l); return `<td>${b.team ? `<b style="color:${TEAM[b.team].color}">${b.raw}</b>` : '—'}</td>`; }).join('')}</tr>`).join('') + '</table>';
+    }
+    if (k === 'latest') {
+      const rs = S.rounds.filter(r => r.game !== 'manual').slice(-8).reverse();
+      el.innerHTML = '<h1>🕒 Latest rounds <span class="ar">آخر الجولات</span></h1><div class="tv-feed">' + (rs.map(r => `<div><b style="color:${TEAM[r.team].color}">● ${TEAM[r.team].name}</b><span>${G[r.game]?.icon || ''} ${G[r.game]?.name || r.game} ${LV[lvOf(r)].icon}</span><b class="pp">+${r.pts}</b><small>${ago(r.t)}</small></div>`).join('') || '<p>No rounds yet: be the first!</p>') + '</div>';
+    }
+    if (k === 'join') el.innerHTML = '<h1>✋ Come play! <span class="ar">تعال العب!</span></h1><div class="tv-join"><div class="tv-steps"><p>1 · Pick your color</p><p>2 · Wave at the camera</p><p>3 · Win points for your team</p></div><div class="tv-qr"><img src="assets/mc-arcade-qr.png" alt="QR"><small>mc-arcade.vercel.app</small></div></div>';
+  }
+  function startTV() {
+    show('tv'); tvI = 0; renderTV();
+    clearInterval(tvTimer);
+    let tick = 0;
+    tvTimer = setInterval(() => { if (state.screen !== 'tv') return clearInterval(tvTimer); if (++tick % 3 === 0) tvI++; renderTV(); }, 3000);
   }
 
   /* ---------------- winner reveal ---------------- */
@@ -521,6 +650,9 @@ const MC = (() => {
     $('#exportBtn').onclick = exportCSV;
     $('#revealBtn').onclick = reveal;
     $('#boardOpen').onclick = () => { $('#staffModal').classList.add('hidden'); show('board'); };
+    $('#tvOpen').onclick = () => window.open(location.pathname + '#tv', 'mcArcadeTV');
+    $('#cbToggle').onclick = () => { S.comebackOff = !S.comebackOff; S.cbManual = null; save(); renderStaff(); renderHappy(); msg('Comeback bonus ' + (S.comebackOff ? 'off' : 'on')); };
+    $('#cbNow').onclick = () => { const teams = lastPlace(); if (!teams) return msg('Need some points on the board first'); S.comebackOff = false; S.cbManual = { teams, until: Date.now() + 5 * 60000 }; save(); renderStaff(); renderHappy(); msg('Comeback ×1.5 for ' + teams.map(id => TEAM[id].name).join(' & ') + ' (5 min)'); };
     $('#adjTeam').innerHTML = TEAMS.map(x => `<option value="${x.id}">${x.name}</option>`).join('');
     $('#adjBtn').onclick = () => {
       const v = parseInt(normKey($('#adjPts').value), 10); if (!v) return msg('Enter a number, e.g. 10 or -10');
@@ -537,7 +669,7 @@ const MC = (() => {
     setInterval(() => { if (!$('#staffView').classList.contains('hidden') && !$('#staffModal').classList.contains('hidden') && !document.querySelector('.del.armed') && !document.activeElement.matches('#staffView input, #staffView select')) renderStaff(); }, 15000);
     addEventListener('keydown', e => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); openStaff(); }
-      if (e.key === 'Escape') { if (!$('#staffModal').classList.contains('hidden')) $('#staffModal').classList.add('hidden'); else if (state.screen === 'play') abortRound(); }
+      if (e.key === 'Escape') { if (!$('#staffModal').classList.contains('hidden')) $('#staffModal').classList.add('hidden'); else if (state.screen === 'play') abortRound(); else if (state.screen === 'tv') { history.replaceState(null, '', location.pathname); show('home'); } }
       const n = parseInt(e.key, 10);
       if (n >= 1 && n <= 4 && state.screen === 'pickTeam') $('#teamGrid').children[n - 1].click();
       if (n >= 1 && n <= 4 && state.screen === 'pickTeam2') $('#teamGrid2').children[n - 1].click();
@@ -557,8 +689,15 @@ const MC = (() => {
     c.addEventListener('pointermove', e => setPtr(e));
     c.addEventListener('pointerup', e => setPtr(e, false));
     c.addEventListener('pointercancel', () => (input.ptr.down = false));
+    // TV mode window, otherwise normal booth mode
+    const route = () => { if (location.hash === '#tv') startTV(); else if (state.screen === 'tv') show('home'); };
+    addEventListener('hashchange', route);
     show('home');
+    route();
     renderHappy();
+    requestAnimationFrame(menuLoop);
+    // booth laptop: start the camera right away so visitors can wave to play (phones/tablets wait for a game)
+    if (location.hash !== '#tv' && !matchMedia('(pointer:coarse)').matches) Hand.start();
   }
 
   return { W, H, TEAMS, TEAM, GAMES, LEVELS, registerGame, init, draw, totals, applyMods, get S() { return S; } };
