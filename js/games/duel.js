@@ -31,7 +31,7 @@ MC.registerGame({
     switch (this.phase) {
       case 'clear': // both hands must be down for 0.5 s
         this.clearFor = s[0] || s[1] ? 0 : this.clearFor + 1;
-        if (this.clearFor > 30) { this.phase = 'wait'; this.wait = Math.floor(api.rand(90, 240)); this.k = 0; }
+        if (this.clearFor > 30) { this.phase = 'wait'; this.wait = Math.floor(api.rand(90, 240) * (api.level.id === 'hard' ? 1.4 : 1)); this.k = 0; }
         break;
       case 'wait':
         if (s[0] || s[1]) {
@@ -71,8 +71,8 @@ MC.registerGame({
       let pts = this.w[i] * 15;
       if (this.winner === i) { lines.push(['Duel winner 🏆', 25]); pts += 25; }
       if (pts < 10) { lines.push(['Taking part', 10 - pts]); pts = 10; }
-      if (MC.S.happyUntil > Date.now()) { lines.push(['⚡ Double points', pts]); pts *= 2; }
-      return { team: t.id, raw: this.w[i], pts, lines, label: i ? 'Player 2' : 'Player 1' };
+      const m = MC.applyMods(pts, lines, api.level.id);
+      return { team: t.id, raw: this.w[i], pts: m.pts, lines: m.lines, label: i ? 'Player 2' : 'Player 1' };
     });
   },
   draw(ctx, api) {

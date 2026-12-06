@@ -67,6 +67,8 @@
     <div id="howIcon" class="how-icon"></div>
     <h1 id="howTitle"></h1>
     <div id="howList"></div>
+    <div class="lvl-title">Choose a level <span class="ar">اختر المستوى</span></div>
+    <div id="levelRow" class="level-row"></div>
     <div id="camState" class="cam-state"></div>
     <div id="howFallback" class="fallback"></div>
     <div class="row">
@@ -111,28 +113,38 @@
 <!-- STAFF -->
 <div id="staffModal" class="modal hidden">
   <div class="modal-card">
-    <div id="pinView">
-      <h2>Staff access</h2>
-      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
-      <button id="pinOk">Enter</button>
+    <div id="pinView" class="pin-view">
+      <div class="dash-head"><h2>🔒 Staff access</h2><button id="pinClose" class="x">✕</button></div>
+      <p class="muted">Enter the staff password <span class="ar">أدخل كلمة مرور المنظمين</span></p>
+      <div class="pin-row"><input id="pinInput" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="pinOk">Enter</button></div>
       <div id="pinErr" class="err"></div>
+      <div id="pinPad" class="keypad"></div>
     </div>
     <div id="staffView" class="hidden">
-      <h2>Staff panel</h2>
-      <table id="staffTotals" class="totals"></table>
-      <div class="staff-row">
-        <button id="happyBtn"></button>
-        <button id="undoBtn">↩ Undo last round</button>
-        <button id="exportBtn">⬇ Export CSV</button>
-        <button id="revealBtn">🏆 Reveal winner</button>
-        <button id="muteBtn"></button>
-      </div>
-      <div class="staff-row">Adjust points: <select id="adjTeam"></select><input id="adjPts" type="number" value="10"><button id="adjBtn">Apply</button></div>
-      <div class="staff-row">New PIN: <input id="newPin" type="text" autocomplete="off"><button id="pinSave">Save</button></div>
-      <div class="staff-row danger">Type RESET: <input id="resetInput" type="text" autocomplete="off"><button id="resetBtn">New day (clears all scores)</button></div>
+      <div class="dash-head"><h2>📊 Staff dashboard</h2><span id="staffUpdated" class="muted"></span><button id="staffClose" class="x">✕</button></div>
+      <div id="kpis" class="kpis"></div>
       <div id="staffMsg" class="msg"></div>
-      <div id="staffLog" class="log"></div>
-      <button id="staffClose" class="ghost">Close</button>
+      <div class="dash-grid">
+        <section class="dcard"><h3>🏁 Teams</h3><table id="teamStats" class="dtable"></table></section>
+        <section class="dcard"><h3>🎮 Games</h3><table id="gameStats" class="dtable"></table></section>
+        <section class="dcard"><h3>⚡ Live controls</h3>
+          <div class="crow">Double points: <b id="happyState"></b></div>
+          <div class="crow"><button data-happy="5">5 min</button><button data-happy="10">10 min</button><button data-happy="15">15 min</button><button data-happy="0" class="ghosty">Stop</button></div>
+          <div class="crow"><button id="boardOpen">🏆 Big scoreboard</button><button id="revealBtn">🎉 Reveal winner</button></div>
+          <div class="crow"><button id="exportBtn">⬇ Export CSV</button><button id="muteBtn"></button></div>
+        </section>
+        <section class="dcard"><h3>✍️ Adjust points</h3>
+          <div class="crow"><select id="adjTeam"></select><input id="adjPts" type="text" inputmode="numeric" value="10" class="short"></div>
+          <div class="crow"><input id="adjWhy" type="text" placeholder="Reason (e.g. quiz bonus)" class="long"><button id="adjBtn">Apply</button></div>
+          <p class="muted">Use a negative number to remove points.</p>
+        </section>
+        <section class="dcard span2"><h3>🕒 Recent rounds <small class="muted">(tap ✕ twice to delete a round)</small></h3><div id="staffLog" class="log"></div></section>
+        <section class="dcard span2"><h3>⚙️ Settings</h3>
+          <div class="crow">Change password: <input id="newPin" type="text" autocomplete="off" autocapitalize="characters"><button id="pinSave">Save</button></div>
+          <div class="crow danger">New day, type RESET: <input id="resetInput" type="text" autocomplete="off" autocapitalize="characters"><button id="resetBtn">Clear all scores</button></div>
+          <p class="muted">Clearing downloads a CSV backup first.</p>
+        </section>
+      </div>
     </div>
   </div>
 </div>
@@ -145,6 +157,5 @@
 <script src="js/games/sorter.js"></script>
 <script src="js/games/duel.js"></script>
 <script>MC.init();</script>
-<script src="js/fix.js"></script>
 </body>
 </html>

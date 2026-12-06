@@ -11,7 +11,7 @@ MC.registerGame({
   init(api) {
     this.groundY = 470; this.bodyH = 35; this.legH = 10;
     this.p = { x: 90, y: this.groundY - 45, w: 35, h: 45, vy: 0, grounded: true };
-    this.obs = []; this.score = 0; this.speed = 4; this.cool = 0; this.dist = 0; this.dead = false;
+    this.obs = []; this.score = 0; this.lv = api.lv; this.tut = api.tutorial; this.speed = 4 * api.lv; this.cool = 0; this.dist = 0; this.dead = false;
     this.spawn();
   },
   spawn() {
@@ -42,7 +42,7 @@ MC.registerGame({
     this.obs = this.obs.filter(o => o.x + o.w > -100);
     const lastX = this.obs.reduce((m, o) => Math.max(m, o.x), 0);
     if (!this.obs.length || lastX < 620) this.spawn();
-    this.speed += 0.0015;
+    if (!this.tut) this.speed += 0.0015 * this.lv;
     this.collide(api);
   },
   spikeHit(o) {
@@ -58,15 +58,19 @@ MC.registerGame({
     for (const o of this.obs) {
       const hit = p.x < o.x + o.w && p.x + p.w > o.x && p.y < o.y + o.h && p.y + p.h > o.y;
       if (!hit) continue;
-      if (o.type === 'spike') { if (this.spikeHit(o)) return this.die(api); continue; }
+      if (o.type === 'spike') { if (this.spikeHit(o)) return this.die(api, o); continue; }
       if (o.type === 'column') {
         const prevBottom = p.y + p.h - p.vy;
         if (prevBottom <= o.y + 6 && p.vy >= 0) { p.y = o.y - p.h; p.vy = 0; p.grounded = true; continue; }
       }
-      return this.die(api);
+      return this.die(api, o);
     }
   },
-  die(api) {
+  die(api, o) {
+    if (this.tut) { // tutorial: a hit just removes the obstacle
+      this.obs = this.obs.filter(x => x !== o); api.sfx('bad'); api.shake(6);
+      api.float(this.p.x + 40, this.p.y - 30, 'Oops! Jump earlier', '#ffd23f', 22); return;
+    }
     this.dead = true; this.endText = 'Crashed!';
     api.sfx('bad'); api.shake(12); api.burst(this.p.x + 18, this.p.y + 20, api.team.color, 30, 7);
     setTimeout(() => api.end(), 700);

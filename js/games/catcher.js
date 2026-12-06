@@ -9,7 +9,7 @@ MC.registerGame({
 
   init(api) {
     this.bin = { x: MC.W / 2, y: 488, w: 150 };
-    this.items = []; this.score = 0; this.combo = 0; this.spawnT = 0; this.tx = MC.W / 2;
+    this.items = []; this.score = 0; this.combo = 0; this.spawnT = 0; this.tx = MC.W / 2; this.lv = api.lv; this.tut = api.tutorial;
   },
   mult() { return Math.min(3, 1 + Math.floor(this.combo / 5)); },
   update(api) {
@@ -23,9 +23,9 @@ MC.registerGame({
 
     const el = api.t; // seconds elapsed
     if (--this.spawnT <= 0) {
-      this.spawnT = Math.max(16, 46 - el * 0.55);
-      const r = Math.random(), type = r < 0.08 ? 'gold' : r < 0.08 + Math.min(0.32, 0.16 + el * 0.003) ? 'bad' : Math.random() < 0.5 ? 'gear' : 'bolt';
-      this.items.push({ type, x: api.rand(40, MC.W - 40), y: -30, vy: api.rand(2.6, 3.6) + el * 0.06, rot: 0, vr: api.rand(-0.08, 0.08) });
+      this.spawnT = Math.max(16, 46 - el * 0.55) / this.lv;
+      const r = Math.random(), type = r < 0.08 ? 'gold' : r < 0.08 + (this.tut ? 0.08 : Math.min(0.32, 0.16 + el * 0.003) * this.lv) ? 'bad' : Math.random() < 0.5 ? 'gear' : 'bolt';
+      this.items.push({ type, x: api.rand(40, MC.W - 40), y: -30, vy: (api.rand(2.6, 3.6) + el * 0.06) * this.lv, rot: 0, vr: api.rand(-0.08, 0.08) });
     }
     for (const it of this.items) {
       it.y += it.vy; it.rot += it.vr;

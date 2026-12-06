@@ -9,7 +9,7 @@ MC.registerGame({
 
   init(api) {
     this.objs = []; this.pieces = []; this.trail = []; this.score = 0;
-    this.spawnT = 30; this.prev = null; this.chain = 0; this.chainT = 0; this.flash = 0;
+    this.spawnT = 30; this.prev = null; this.chain = 0; this.chainT = 0; this.flash = 0; this.lv = api.lv; this.tut = api.tutorial;
   },
   blade(api) {
     const i = api.input;
@@ -20,16 +20,16 @@ MC.registerGame({
   update(api) {
     const el = api.t;
     if (--this.spawnT <= 0) {
-      this.spawnT = Math.max(32, 70 - el * 0.8);
+      this.spawnT = Math.max(32, 70 - el * 0.8) / this.lv;
       const n = 1 + Math.floor(Math.random() * (el > 20 ? 3 : 2));
       for (let k = 0; k < n; k++) {
-        const r = Math.random(), pcb = Math.min(0.3, 0.14 + el * 0.004);
+        const r = Math.random(), pcb = this.tut ? 0.08 : Math.min(0.36, (0.14 + el * 0.004) * this.lv);
         const type = r < pcb ? 'pcb' : r < pcb + 0.14 ? 'spool' : ['steel', 'wood', 'acrylic'][Math.floor(Math.random() * 3)];
         const x = api.rand(150, MC.W - 150);
-        this.objs.push({ type, x, y: MC.H + 40, vx: (MC.W / 2 - x) * api.rand(0.004, 0.008), vy: -api.rand(14.5, 17.5), rot: 0, vr: api.rand(-0.06, 0.06), r: type === 'spool' ? 30 : 36 });
+        this.objs.push({ type, x, y: MC.H + 40, vx: (MC.W / 2 - x) * api.rand(0.004, 0.008) * this.lv, vy: -api.rand(14.5, 17.5) * this.lv, rot: 0, vr: api.rand(-0.06, 0.06), r: type === 'spool' ? 30 : 36 });
       }
     }
-    for (const o of this.objs) { o.x += o.vx; o.y += o.vy; o.vy += 0.32; o.rot += o.vr; }
+    for (const o of this.objs) { o.x += o.vx; o.y += o.vy; o.vy += 0.32 * this.lv * this.lv; o.rot += o.vr; }
     for (const p of this.pieces) { p.x += p.vx; p.y += p.vy; p.vy += 0.4; p.rot += p.vr; p.life--; }
 
     const b = this.blade(api);

@@ -149,3 +149,64 @@ body.playing .cam-preview { top: 64px; bottom: auto; width: 150px; opacity: .85;
 }
 @media (max-height: 700px) { .logo-img { width: 90px; } .home-wrap { gap: 6px; } .hint { font-size: 14px; } }
 input,select,textarea{-webkit-user-select:text;user-select:text;font-size:16px!important}
+
+/* ---------- levels ---------- */
+.lvl-title { margin: 14px 0 6px; color: var(--cyan); font-weight: bold; }
+.level-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.lvl { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; border: 2px solid #3a2a7a; background: rgba(255,255,255,.04); color: #fff; transition: .15s; }
+.lvl b { font-size: 17px; } .lvl small { color: #a99cd0; font-size: 12px; } .lvl .ar { font-size: 13px; }
+.lvl:hover { border-color: var(--cyan); }
+.lvl.on { border-color: var(--cyan); background: rgba(0,255,229,.14); box-shadow: 0 0 16px rgba(0,255,229,.5); }
+.rnote { width: 100%; color: #ffd23f; font-weight: bold; }
+@media (max-width: 760px) { .level-row { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- staff: password keypad ---------- */
+.modal-card { width: min(1100px, 96vw); }
+.dash-head { display: flex; align-items: center; gap: 12px; }
+.dash-head h2 { margin: 0; flex: 1; }
+.modal-card .x { width: 38px; height: 38px; border-radius: 50%; margin: 0; font-size: 18px; }
+.muted { color: #a99cd0; font-size: 13px; }
+.pin-view { max-width: 560px; margin: 0 auto; }
+.pin-row { display: flex; gap: 8px; margin: 10px 0; }
+.modal-card .pin-row input { flex: 1; width: auto; margin: 0; letter-spacing: 6px; font-size: 22px !important; text-transform: uppercase; }
+.keypad { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.krow { display: flex; gap: 5px; justify-content: center; }
+.modal-card .krow button { flex: 1; max-width: 52px; min-width: 0; height: 48px; margin: 0; padding: 0; font-size: 18px !important; font-weight: bold; }
+.modal-card .krow button.wide { max-width: 160px; }
+.modal-card .krow button.ok { background: linear-gradient(90deg, #00b8a6, #7b2cff); }
+
+/* ---------- staff: dashboard ---------- */
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0 6px; }
+.kpi { background: #0b0530; border: 1px solid #2a1f5a; border-radius: 14px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.kpi span { font-size: 20px; } .kpi b { font-size: 22px; } .kpi b small { font-size: 13px; color: #2ee86b; } .kpi > small { color: #a99cd0; font-size: 12px; }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dcard { background: #0b0530; border: 1px solid #2a1f5a; border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.dcard h3 { margin: 0 0 10px; font-size: 16px; color: var(--cyan); }
+.dcard.span2 { grid-column: span 2; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dtable th { text-align: left; color: #a99cd0; font-weight: normal; padding: 4px 6px; border-bottom: 1px solid #2a1f5a; }
+.dtable td { padding: 6px; border-bottom: 1px solid #1a1245; }
+.dtable td.tb { width: 35%; } .dtable td.tb span { display: block; height: 10px; border-radius: 5px; min-width: 3px; }
+.crow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.modal-card .crow input, .modal-card .crow select { margin: 0; }
+.modal-card .crow input.short { width: 80px; } .modal-card .crow input.long { flex: 1; width: auto; min-width: 140px; }
+.modal-card .crow button { margin: 0; }
+.modal-card button.ghosty { background: transparent; }
+.crow.danger button { background: #5a1024; border-color: #ff3b5c; }
+.log { max-height: 260px; }
+.lrow { display: grid; grid-template-columns: 52px 70px 1fr 50px 56px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid #1a1245; }
+.lt { color: #a99cd0; } .lp { text-align: right; font-weight: bold; }
+.modal-card .lrow .del { margin: 0; padding: 4px 6px; background: transparent; border-color: #3a2a7a; color: #ff8fa3; font-size: 12px; }
+.modal-card .lrow .del.armed { background: #5a1024; color: #fff; }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid { grid-template-columns: 1fr; } .dcard.span2 { grid-column: auto; }
+  .lrow { grid-template-columns: 44px 56px 1fr 40px 50px; font-size: 12px; }
+}
+.modal-card .pin-row input { min-width: 0; }
+.pin-row button { flex: none; }
+@media (max-width: 760px) {
+  .home-wrap { padding-bottom: 0; }
+  .credits { position: static; margin-top: 16px; font-size: 13px; }
+  .staff-btn { position: fixed; }
+}

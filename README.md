@@ -14,11 +14,22 @@ Original *Gear Runner* by **Rimas Mahmoud & Raghad Alassaf**.
 | 4 | 🔍 Quality Check | Hand LEFT = reject, RIGHT = accept | ← / → or tap a side | 60 s |
 | 5 | ⚔️ Team Duel (2 players) | Hands down, raise first on GO! | A vs L keys | first to 3 |
 
+## Levels
+
+Every game has 4 levels, picked on the how-to screen:
+
+| Level | Speed | Points |
+|---|---|---|
+| 🎓 Tutorial | slow, 30 s, mistakes don't end the round | 0 (not saved) |
+| 🟢 Easy | slower | ×1 |
+| 🟡 Medium | the original speed | ×1.25 |
+| 🔴 Hard | faster, more hazards | ×2 |
+
 ## Points system
 
 - Each round converts the raw score to **0–100 points** (raw ÷ the game's target), so no game is worth more than another.
 - **At least 10 points** for taking part, so bringing more players helps your color.
-- **+10** perfect round · **+15** new booth record for that game · **+5** the first time a color plays each game.
+- **+10** perfect round · **+15** new booth record for that game *at that level* · **+5** the first time a color plays each game.
 - **Team Duel:** 15 per round won, +25 for the duel winner.
 - **⚡ Double points:** staff can switch it on for 10 minutes to pull in a crowd.
 
@@ -32,7 +43,7 @@ Original *Gear Runner* by **Rimas Mahmoud & Raghad Alassaf**.
 
 ## Staff panel
 
-Click ⚙ (bottom-left on the home screen) or press **Ctrl+Shift+S**. The **default PIN is `2026`**, so change it before the event.
+Click ⚙ (bottom-left on the home screen) or press **Ctrl+Shift+S**. The **staff password is `IPM`**. Typing it on an Arabic keyboard (هحة) works too, and phones get an on-screen keypad.
 The panel has: team totals · double points · undo last round · manual adjust · export CSV · **reveal winner** · sound on/off · new day (type RESET; it downloads a CSV backup first).
 
 **Esc** during a round cancels it with no points. Idle screens return home after 60 s.

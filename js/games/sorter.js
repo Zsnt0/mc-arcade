@@ -9,13 +9,13 @@ MC.registerGame({
 
   init(api) {
     this.score = 0; this.streak = 0; this.done = 0; this.armed = true; this.zone = 'C';
-    this.part = null; this.fly = null; this.newPart(api);
+    this.part = null; this.fly = null; this.lv = api.lv; this.tut = api.tutorial; this.newPart(api);
   },
   newPart(api) {
     const kind = ['gear', 'bolt', 'chip'][Math.floor(Math.random() * 3)];
     const bad = Math.random() < 0.45;
     const defects = { gear: ['missing', 'crack'], bolt: ['bent', 'crack'], chip: ['burnt', 'pin'] }[kind];
-    this.part = { kind, bad, defect: bad ? defects[Math.floor(Math.random() * 2)] : null, y: -60, t: 0, limit: Math.max(70, 190 - this.done * 5), rot: Math.random() * 6 };
+    this.part = { kind, bad, defect: bad ? defects[Math.floor(Math.random() * 2)] : null, y: -60, t: 0, limit: Math.round(Math.max(70, 190 - this.done * 5) / this.lv), rot: Math.random() * 6 };
   },
   readZone(api) {
     const i = api.input;
@@ -106,6 +106,7 @@ MC.registerGame({
         ctx.beginPath(); ctx.arc(W / 2, 250, 112, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); ctx.restore();
       }
       this.drawPart(ctx, api, p, W / 2, p.y);
+      if (this.tut && p.y >= 250) draw.text(ctx, p.bad ? 'Defective: move LEFT' : 'Good part: move RIGHT', W / 2, 400, 22, p.bad ? '#ff8fa3' : '#b7ffd0', 'center', p.bad ? '#ff3b5c' : '#2ee86b');
     }
     // hand cursor
     const h = api.input.hand;
