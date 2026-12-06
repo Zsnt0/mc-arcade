@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Arcade — Manufacturing Community</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen">
+  <div class="home-wrap">
+    <div class="brand">
+      <img src="assets/logo.png" class="logo-img" alt="MC logo">
+      <div>
+        <div class="logo">MC ARCADE</div>
+        <div class="sub">MANUFACTURING COMMUNITY · IPM GAMES</div>
+      </div>
+    </div>
+    <div id="happyBanner" class="happy hidden">⚡ DOUBLE POINTS ⚡ <span></span></div>
+    <div class="panel">
+      <div class="panel-title">Today's team battle <span class="ar">منافسة الفرق اليوم</span></div>
+      <div id="homeBars" class="bars"></div>
+    </div>
+    <div class="row">
+      <button id="playBtn" class="big-btn">▶ PLAY <span class="ar">العب</span></button>
+      <button id="boardBtn" class="ghost">🏆 Scoreboard</button>
+    </div>
+    <p class="hint">Pick your color, play any game — every round adds points to your team. The top color at the end of the day wins!<br><span class="ar">اختر لونك والعب أي لعبة، كل جولة تضيف نقاط لفريقك. اللون الأعلى نهاية اليوم يفوز!</span></p>
+  </div>
+  <footer class="credits">
+    <div>© 2026 Manufacturing Community. All Rights Reserved.</div>
+    <div class="developers">Developed by <strong>Rimas Mahmoud, Raghad Alassaf &amp; Nawaf Alghamdi</strong></div>
+  </footer>
+  <button id="staffBtn" class="staff-btn" title="Staff (Ctrl+Shift+S)">⚙</button>
+</section>
+
+<!-- PICK TEAM -->
+<section id="pickTeam" class="screen">
+  <h1>Choose your team <span class="ar">اختر فريقك</span></h1>
+  <div id="teamGrid" class="team-grid"></div>
+  <button class="ghost" data-go="home">← Back</button>
+</section>
+
+<!-- PICK GAME -->
+<section id="pickGame" class="screen">
+  <div id="gameTeamChip"></div>
+  <h1>Pick a game <span class="ar">اختر لعبة</span></h1>
+  <div id="gameGrid" class="game-grid"></div>
+  <button class="ghost" data-go="home">← Back</button>
+</section>
+
+<!-- PICK TEAM FOR PLAYER 2 -->
+<section id="pickTeam2" class="screen">
+  <h1>⚔️ Team Duel</h1>
+  <p id="p2Hint" class="p2hint"></p>
+  <div id="teamGrid2" class="team-grid"></div>
+  <button class="ghost" data-go="home">← Back</button>
+</section>
+
+<!-- HOW TO -->
+<section id="howto" class="screen">
+  <div class="howto-card">
+    <div id="howTeams"></div>
+    <div id="howIcon" class="how-icon"></div>
+    <h1 id="howTitle"></h1>
+    <div id="howList"></div>
+    <div id="camState" class="cam-state"></div>
+    <div id="howFallback" class="fallback"></div>
+    <div class="row">
+      <button id="howStart" class="big-btn">START <span id="howCount" class="count"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- PLAY -->
+<section id="play" class="screen">
+  <canvas id="c" width="1000" height="560"></canvas>
+  <button id="quitBtn" class="quit" title="Quit round (no points)">✕</button>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen">
+  <div id="resultCard" class="result-card"></div>
+  <div class="panel"><div id="resultBars" class="bars"></div></div>
+  <div class="row">
+    <button id="againBtn" class="big-btn">▶ Another game</button>
+    <button id="doneBtn" class="ghost">Done ✓</button>
+  </div>
+</section>
+
+<!-- SCOREBOARD -->
+<section id="board" class="screen">
+  <h1>🏆 Team Scoreboard <span class="ar">لوحة النتائج</span></h1>
+  <div class="panel wide"><div id="boardBars" class="bars big"></div></div>
+  <div id="boardRecords" class="records"></div>
+  <button class="ghost" data-go="home">← Home</button>
+</section>
+
+<!-- REVEAL -->
+<section id="reveal" class="screen">
+  <h1>And the winning color is… <span class="ar">واللون الفائز هو…</span></h1>
+  <div id="revealCols" class="reveal-cols"></div>
+  <h1 id="revealWinner" class="reveal-winner"></h1>
+  <button class="ghost" data-go="home">← Home</button>
+  <canvas id="confetti"></canvas>
+</section>
+
+<!-- STAFF -->
+<div id="staffModal" class="modal hidden">
+  <div class="modal-card">
+    <div id="pinView">
+      <h2>Staff access</h2>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+      <button id="pinOk">Enter</button>
+      <div id="pinErr" class="err"></div>
+    </div>
+    <div id="staffView" class="hidden">
+      <h2>Staff panel</h2>
+      <table id="staffTotals" class="totals"></table>
+      <div class="staff-row">
+        <button id="happyBtn"></button>
+        <button id="undoBtn">↩ Undo last round</button>
+        <button id="exportBtn">⬇ Export CSV</button>
+        <button id="revealBtn">🏆 Reveal winner</button>
+        <button id="muteBtn"></button>
+      </div>
+      <div class="staff-row">Adjust points: <select id="adjTeam"></select><input id="adjPts" type="number" value="10"><button id="adjBtn">Apply</button></div>
+      <div class="staff-row">New PIN: <input id="newPin" type="text" autocomplete="off"><button id="pinSave">Save</button></div>
+      <div class="staff-row danger">Type RESET: <input id="resetInput" type="text" autocomplete="off"><button id="resetBtn">New day (clears all scores)</button></div>
+      <div id="staffMsg" class="msg"></div>
+      <div id="staffLog" class="log"></div>
+      <button id="staffClose" class="ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/hand.js"></script>
+<script src="js/core.js"></script>
+<script src="js/games/runner.js"></script>
+<script src="js/games/catcher.js"></script>
+<script src="js/games/laser.js"></script>
+<script src="js/games/sorter.js"></script>
+<script src="js/games/duel.js"></script>
+<script>MC.init();</script>
+<script src="js/fix.js"></script>
+</body>
+</html>
